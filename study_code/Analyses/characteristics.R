@@ -11,6 +11,14 @@ info(logger, "Summarise cohort count cvd dementia")
 results[["cohort_count_dem_cvd_any"]] <- cdm$cvd_dem_cohorts |>
   summariseCohortCount()
 
+info(logger, "Summarise cohort count stroke broad dementia") 
+results[["cohort_count_stroke_broad"]] <- cdm$stroke_broad_dem_cohorts |>
+  summariseCohortCount()
+info(logger, "Summarise cohort count stroke narrow dementia") 
+results[["cohort_count_stroke_narrow"]] <- cdm$stroke_narrow_dem_cohorts |>
+  summariseCohortCount()
+
+
 info(logger, "Summarise cohort attrition dementia") 
 results[["cohort_attrition_dementia_any"]] <- cdm$dementia_cohorts |>
   summariseCohortAttrition()
@@ -23,6 +31,15 @@ info(logger, "Summarise cohort attrition cvd dementia")
 results[["cohort_attrition_dem_cvd_any"]] <- cdm$cvd_dem_cohorts |>
   summariseCohortAttrition()
 
+info(logger, "Summarise cohort attrition stroke broad dementia") 
+results[["cohort_attrition_dem_stroke_broad"]] <- cdm$stroke_broad_dem_cohorts |>
+  summariseCohortAttrition()
+
+info(logger, "Summarise cohort attrition stroke narrow dementia") 
+results[["cohort_attrition_dem_stroke_narrow"]] <- cdm$stroke_narrow_dem_cohorts |>
+  summariseCohortAttrition()
+
+
 info(logger, "Summarise cohort code use dementia") 
 cdm |> summariseCohortCodeUse(cohortTable = "dementia_cohorts")
 
@@ -31,6 +48,7 @@ cdm |> summariseCohortCodeUse(cohortTable = "cvd_cohorts")
 
 info(logger, "Summarise cohort code use cvd dementia") 
 cdm |> summariseCohortCodeUse(cohortTable = "cvd_dem_cohorts")
+
 
 info(logger, "Summarise cohort characteristics dementia_cvd") 
 results[["summarise_characteristics"]] <- cdm[["cvd_dem_cohorts"]] |>
@@ -45,6 +63,35 @@ results[["summarise_characteristics"]] <- cdm[["cvd_dem_cohorts"]] |>
       )
     )
   )
+
+info(logger, "Summarise cohort characteristics dementia_stroke_broad") 
+results[["summarise_characteristics"]] <- cdm[["stroke_broad_dem_cohorts"]] |>
+  addAge(ageGroup = list(c(18,64), c(65, 150))) |>
+  addSex() |>
+  summariseCharacteristics(
+    strata = list("age_group", "sex"),
+    "cohortIntersectFlag" = list(
+      "Comorbidities prior to index date" = list(
+        "targetCohortTable" = "covariates",
+        "window" = c(-Inf, 0)
+      )
+    )
+  )
+
+info(logger, "Summarise cohort characteristics dementia_stroke_narrow") 
+results[["summarise_characteristics"]] <- cdm[["stroke_narrow_dem_cohorts"]] |>
+  addAge(ageGroup = list(c(18,64), c(65, 150))) |>
+  addSex() |>
+  summariseCharacteristics(
+    strata = list("age_group", "sex"),
+    "cohortIntersectFlag" = list(
+      "Comorbidities prior to index date" = list(
+        "targetCohortTable" = "covariates",
+        "window" = c(-Inf, 0)
+      )
+    )
+  )
+
 # #Cohort characteristics dementia_any
 # cdm$dementia_cohorts|>
 #   addSex()%>%

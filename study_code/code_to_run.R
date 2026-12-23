@@ -34,7 +34,7 @@ library(IncidencePrevalence)
 library(CohortSurvival)
 # database metadata and connection details
 # The name/ acronym for the database
-dbName <- "CPRD GOLD 100k"
+dbName <- "thin_ro"
 
 # Database connection details
 # In this study we also use the DBI package to connect to the database
@@ -53,14 +53,14 @@ dbName <- "CPRD GOLD 100k"
 # )
 
 db <- DBI::dbConnect(RPostgres::Postgres(), 
-                     dbname = "cdm_gold_202507",
+                     dbname = "cdm_thin_ro_202308",
                      port = Sys.getenv("DB_PORT"),
                      host = Sys.getenv("DB_HOST"),
                      user = Sys.getenv("DB_USER"),
                      password = Sys.getenv("DB_PASSWORD"))
 
 # The name of the schema that contains the OMOP CDM with patient-level data
-cdmSchema <- "public_100k"
+cdmSchema <- "public"
 
 # A prefix for all permanent tables in the database
 writePrefix <- "demencvd"

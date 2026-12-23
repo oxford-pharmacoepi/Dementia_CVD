@@ -2,6 +2,8 @@
 .Rhistory
 .RData
 .Ruserdata
+diagnostics_code/results
+diagnostics_shiny/data
 study_code/results/
 diagnostics_code/results
 

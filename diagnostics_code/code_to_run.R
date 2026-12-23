@@ -34,7 +34,7 @@ library(duckdb)
 
 # database metadata and connection details
 # The name/ acronym for the database
-dbName <- "GOLD_100k"
+dbName <- "CPRD_GOLD"
 
 # Database connection details
 # In this study we also use the DBI package to connect to the database
@@ -60,7 +60,7 @@ db <- DBI::dbConnect(RPostgres::Postgres(),
                      password = Sys.getenv("DB_PASSWORD"))
 
 # The name of the schema that contains the OMOP CDM with patient-level data
-cdmSchema <- "public_100k"
+cdmSchema <- "public"
 
 # A prefix for all permanent tables in the database
 writePrefix <- "demencvd"
@@ -84,7 +84,7 @@ cdm <- cdmFromCon(
   achillesSchema = achillesSchema
 )
 
-summary (cdm)
+#summary (cdm)
 
 #to check the CDM version
 omopgenerics::cdmVersion(cdm) #5.4
