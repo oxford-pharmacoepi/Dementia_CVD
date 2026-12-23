@@ -17,37 +17,37 @@ options("PhenotypeR_summariseLargeScaleCharacteristics_episodeInWindow" = c("dru
 # exportSummarisedResult(path = here("results","individual_results"), fileName = "dementia_cohorts_incprev.csv")
 
 # results[["cvd_conditions_inc"]] <- phenotypeDiagnostics(
-#   cdm[["cvd_conditions_inc"]], 
-#   databaseDiagnostics=NULL,
-#   codelistDiagnostics=list(),
-#   cohortDiagnostics=list(),
-#   populationDiagnostics = list(),
-#   stagingDirectory = "~/Dementia_CVD/diagnostics_code/results")
-# results[["cvd_conditions_inc"]] <- results[["cvd_conditions_inc"]] |>
-#   filterSettings(result_type != "summarise_log_file") 
-# exportSummarisedResult(path = here("results","individual_results"), fileName = "cvd_conditions_inc.csv")
+  cdm[["cvd_conditions_inc"]],
+  databaseDiagnostics=NULL,
+  codelistDiagnostics=list(),
+  cohortDiagnostics=list(),
+  populationDiagnostics = list(),
+  stagingDirectory = "~/Dementia_CVD/diagnostics_code/results")
+results[["cvd_conditions_inc"]] <- results[["cvd_conditions_inc"]] |>
+  filterSettings(result_type != "summarise_log_file")
+exportSummarisedResult(path = here("results","individual_results"), fileName = "cvd_conditions_inc.csv")
+
+results[["cvd_conditions_prev"]] <- phenotypeDiagnostics(
+  cdm[["cvd_conditions_prev"]],
+  databaseDiagnostics=NULL,
+  codelistDiagnostics=list(),
+  cohortDiagnostics=list(),
+  populationDiagnostics = list(),
+  stagingDirectory = "~/Dementia_CVD/diagnostics_code/results")
+results[["cvd_conditions_prev"]] <- results[["cvd_conditions_prev"]] |>
+  filterSettings(result_type != "summarise_log_file")
+exportSummarisedResult(path = here("results","individual_results"), fileName = "cvd_conditions_prev.csv")
 # 
-# results[["cvd_conditions_prev"]] <- phenotypeDiagnostics(
-#   cdm[["cvd_conditions_prev"]], 
-#   databaseDiagnostics=NULL,
-#   codelistDiagnostics=list(),
-#   cohortDiagnostics=list(),
-#   populationDiagnostics = list(),
-#   stagingDirectory = "~/Dementia_CVD/diagnostics_code/results")
-# results[["cvd_conditions_prev"]] <- results[["cvd_conditions_prev"]] |>
-#   filterSettings(result_type != "summarise_log_file") 
-# exportSummarisedResult(path = here("results","individual_results"), fileName = "cvd_conditions_prev.csv")
-# 
-# results[["stroke_broad_conditions_inc"]] <- phenotypeDiagnostics(
-#   cdm[["stroke_broad_conditions_inc"]], 
-#   databaseDiagnostics=NULL,
-#   codelistDiagnostics=list(),
-#   cohortDiagnostics=list(),
-#   populationDiagnostics = list(),
-#   stagingDirectory = "~/Dementia_CVD/diagnostics_code/results")
-# results[["stroke_broad_conditions_inc"]] <- results[["stroke_broad_conditions_inc"]] |>
-#   filterSettings(result_type != "summarise_log_file") 
-# exportSummarisedResult(path = here("results","individual_results"), fileName = "stroke_broad_conditions_inc.csv")
+results[["stroke_broad_conditions_inc"]] <- phenotypeDiagnostics(
+  cdm[["stroke_broad_conditions_inc"]],
+  databaseDiagnostics=NULL,
+  codelistDiagnostics=list(),
+  cohortDiagnostics=list(),
+  populationDiagnostics = list(),
+  stagingDirectory = "~/Dementia_CVD/diagnostics_code/results")
+results[["stroke_broad_conditions_inc"]] <- results[["stroke_broad_conditions_inc"]] |>
+  filterSettings(result_type != "summarise_log_file")
+exportSummarisedResult(path = here("results","individual_results"), fileName = "stroke_broad_conditions_inc.csv")
 
 results[["stroke_broad_conditions_prev"]] <- phenotypeDiagnostics(
   cdm[["stroke_broad_conditions_prev"]], 

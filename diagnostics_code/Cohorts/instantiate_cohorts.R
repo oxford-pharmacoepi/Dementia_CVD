@@ -164,3 +164,4 @@ cdm$stroke_narrow_conditions_prev <- CohortConstructor::conceptCohort(cdm,
 #                                                name = "aria_h",
 #                                                useRecordsBeforeObservation = FALSE)|>
 #   exitAtObservationEnd()
+
