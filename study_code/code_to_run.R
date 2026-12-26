@@ -53,14 +53,14 @@ dbName <- "thin_ro"
 # )
 
 db <- DBI::dbConnect(RPostgres::Postgres(), 
-                     dbname = "cdm_thin_ro_202308",
+                     dbname = "cdm_gold_202507",
                      port = Sys.getenv("DB_PORT"),
                      host = Sys.getenv("DB_HOST"),
                      user = Sys.getenv("DB_USER"),
                      password = Sys.getenv("DB_PASSWORD"))
 
 # The name of the schema that contains the OMOP CDM with patient-level data
-cdmSchema <- "public"
+cdmSchema <- "public_100k"
 
 # A prefix for all permanent tables in the database
 writePrefix <- "demencvd"

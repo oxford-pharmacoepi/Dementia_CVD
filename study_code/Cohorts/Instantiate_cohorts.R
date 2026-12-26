@@ -36,10 +36,10 @@ cdm <- bind(cdm[["dementia_drugs"]],
             name="dementia_cohorts")
 
 log4r::info(logger, "Union dementia drugs and dementia conditions") 
-cdm$dementia_cohorts_incprev <- unionCohorts(cdm$dementia_cohorts,
-                                     cohortName = NULL, 
+cdm$dementia_cohorts_overall <- unionCohorts(cdm$dementia_cohorts,
+                                     cohortName = "dementia_any_cohort", 
                                      keepOriginalCohorts = TRUE,
-                                     name ="dementia_cohorts_incprev")
+                                     name ="dementia_cohorts_overall")
 
 log4r::info(logger, "Creating cvd cohorts") 
 
@@ -52,33 +52,21 @@ log4r::info(logger, "Import cvd codelists")
                                               type = "csv")
 
  log4r::info(logger, "Instantiate cvd cohorts incident and prevalent")
- cdm$cvd_conditions_inc <- CohortConstructor::conceptCohort(cdm,
+ cdm$cvd_cohorts_inc <- CohortConstructor::conceptCohort(cdm,
                                                             conceptSet = cvd_codes_inc,
                                                             exit = "event_end_date",
                                                             overlap="merge",
-                                                            name = "cvd_conditions_inc",
-                                                            useRecordsBeforeObservation = FALSE)|>
-   exitAtObservationEnd()
+                                                            name = "cvd_cohorts_inc",
+                                                            useRecordsBeforeObservation = FALSE)
 
- cdm$cvd_conditions_prev <- CohortConstructor::conceptCohort(cdm,
+ cdm$cvd_cohorts_prev <- CohortConstructor::conceptCohort(cdm,
                                                              conceptSet = cvd_codes_prev,
                                                              exit = "event_end_date",
                                                              overlap="merge",
-                                                             name = "cvd_conditions_prev",
+                                                             name = "cvd_cohorts_prev",
                                                              useRecordsBeforeObservation = FALSE)|>
    exitAtObservationEnd()
 
- log4r::info(logger, "Union cvd cohorts")
- cdm$cvd_cohorts_inc <- CohortConstructor::unionCohorts(cdm$cvd_conditions_inc,
-                                                        cohortName = "cvd_overall_inc",
-                                                        keepOriginalCohorts = TRUE,
-                                                        name ="cvd_cohorts_inc")
-
- cdm$cvd_cohorts_prev <- CohortConstructor::unionCohorts(cdm$cvd_conditions_prev,
-                                                         cohortName = "cvd_overall_prev",
-                                                         keepOriginalCohorts = TRUE,
-                                                         name ="cvd_cohorts_prev")
-#settings(cdm$cvd_cohorts)
 
 ##stroke cohorts
  log4r::info(logger, "Instantiate stroke broad incident cohorts")
@@ -86,24 +74,24 @@ log4r::info(logger, "Import cvd codelists")
 type = "csv")
 
  #stroke_broad_inc_codes <- stroke_broad_inc_codes["stroke_broad_inc"]
- cdm$stroke_broad_conditions_inc <- CohortConstructor::conceptCohort(cdm,
+ cdm$stroke_broad_inc <- CohortConstructor::conceptCohort(cdm,
                                                                   conceptSet = stroke_broad_inc_codes,
                                                                   exit = "event_end_date",
                                                                   overlap="merge",
-                                                                  name = "stroke_broad_conditions_inc",
-                                                                  useRecordsBeforeObservation = FALSE)|>
-   exitAtObservationEnd()
+                                                                  name = "stroke_broad_inc",
+                                                                  useRecordsBeforeObservation = FALSE)|> 
+   CohortConstructor::collapseCohorts(gap = 30)
 
 log4r::info(logger, "Instantiate stroke broad prev cohorts")
 stroke_broad_prev_codes<- omopgenerics::importCodelist(here::here("Cohorts","Code_lists_stroke_broad_prev"),
                                                        type = "csv")
 
 #stroke_broad_prev_codes <- stroke_broad_prev_codes["stroke_broad_prev"]
-cdm$stroke_broad_conditions_prev <- CohortConstructor::conceptCohort(cdm,
+cdm$stroke_broad_prev <- CohortConstructor::conceptCohort(cdm,
                                                                      conceptSet = stroke_broad_prev_codes,
                                                                      exit = "event_end_date",
                                                                      overlap="merge",
-                                                                     name = "stroke_broad_conditions_prev",
+                                                                     name = "stroke_broad_prev",
                                                                      useRecordsBeforeObservation = FALSE)|>
   exitAtObservationEnd()
 
@@ -112,24 +100,24 @@ stroke_narrow_inc_codes<- omopgenerics::importCodelist(here::here("Cohorts","Cod
                                                        type = "csv")
 
 #stroke_narrow_inc_codes <- stroke_narrow_inc_codes["stroke_narrow_inc"]
-cdm$stroke_narrow_conditions_inc <- CohortConstructor::conceptCohort(cdm,
+cdm$stroke_narrow_inc <- CohortConstructor::conceptCohort(cdm,
                                                                      conceptSet = stroke_narrow_inc_codes,
                                                                      exit = "event_end_date",
                                                                      overlap="merge",
-                                                                     name = "stroke_narrow_conditions_inc",
-                                                                     useRecordsBeforeObservation = FALSE)|>
-  exitAtObservationEnd()
+                                                                     name = "stroke_narrow_inc",
+                                                                     useRecordsBeforeObservation = FALSE)|> 
+  CohortConstructor::collapseCohorts(gap = 30)
 
 log4r::info(logger, "Instantiate stroke narrow prevalent cohorts")
 stroke_narrow_prev_codes<- omopgenerics::importCodelist(here::here("Cohorts","Code_lists_stroke_narrow_prev"),
                                                         type = "csv")
 
 #stroke_narrow_prev_codes <- stroke_narrow_prev_codes["stroke_narrow_inc"]
-cdm$stroke_narrow_conditions_prev <- CohortConstructor::conceptCohort(cdm,
+cdm$stroke_narrow_prev <- CohortConstructor::conceptCohort(cdm,
                                                                       conceptSet = stroke_narrow_prev_codes,
                                                                       exit = "event_end_date",
                                                                       overlap="merge",
-                                                                      name = "stroke_narrow_conditions_prev",
+                                                                      name = "stroke_narrow_prev",
                                                                       useRecordsBeforeObservation = FALSE)|>
   exitAtObservationEnd()
 
@@ -138,102 +126,144 @@ cdm$stroke_narrow_conditions_prev <- CohortConstructor::conceptCohort(cdm,
 log4r::info(logger, "Instantiate hemorr_stroke cohort") 
 hemorr_stroke_codes<- omopgenerics::importCodelist(here::here("Cohorts","Code_lists_hemorr", "hemorr_stroke.csv"),
                                                          type = "csv")
-cdm$hemorr_stroke <- CohortConstructor::conceptCohort(cdm, 
+cdm$hemorr_stroke_prev <- CohortConstructor::conceptCohort(cdm, 
                                                             conceptSet = hemorr_stroke_codes,
                                                             exit = "event_end_date",
                                                             overlap="merge", 
-                                                            name = "hemorr_stroke",
+                                                            name = "hemorr_stroke_prev",
                                                             useRecordsBeforeObservation = FALSE)|>
   exitAtObservationEnd()
+
+cdm$hemorr_stroke_inc <- CohortConstructor::conceptCohort(cdm, 
+                                                           conceptSet = hemorr_stroke_codes,
+                                                           exit = "event_end_date",
+                                                           overlap="merge", 
+                                                           name = "hemorr_stroke_inc",
+                                                           useRecordsBeforeObservation = FALSE)|> 
+  CohortConstructor::collapseCohorts(gap = 30)
 
 log4r::info(logger, "Instantiate hemorr_parenq cohort") 
 hemorr_intraparench_codes<- omopgenerics::importCodelist(here::here("Cohorts","Code_lists_hemorr", "hemorr_intraparench.csv"),
                                          type = "csv")
-cdm$hemorr_intraparench <- CohortConstructor::conceptCohort(cdm, 
+cdm$hemorr_intraparench_prev <- CohortConstructor::conceptCohort(cdm, 
                                                        conceptSet = hemorr_intraparench_codes,
                                                        exit = "event_end_date",
                                                        overlap="merge", 
-                                                       name = "hemorr_intraparench",
+                                                       name = "hemorr_intraparench_prev",
                                                        useRecordsBeforeObservation = FALSE)|>
   exitAtObservationEnd()
 
+cdm$hemorr_intraparench_inc <- CohortConstructor::conceptCohort(cdm, 
+                                                                 conceptSet = hemorr_intraparench_codes,
+                                                                 exit = "event_end_date",
+                                                                 overlap="merge", 
+                                                                 name = "hemorr_intraparench_inc",
+                                                                 useRecordsBeforeObservation = FALSE)|> 
+  CohortConstructor::collapseCohorts(gap = 30)
 
 log4r::info(logger, "Instantiate ARIA_H cohort") 
-aria_h_codes<- omopgenerics::importCodelist(here::here("Cohorts","Code_lists_hemorr", "aria_h"),
+aria_h_codes<- omopgenerics::importCodelist(here::here("Cohorts","Code_lists_hemorr", "aria_h.csv"),
                                                    type = "csv")
 
-cdm$aria_h <- CohortConstructor::conceptCohort(cdm, 
+cdm$aria_h_prev <- CohortConstructor::conceptCohort(cdm, 
                                                          conceptSet = aria_h_codes,
                                                          exit = "event_end_date",
                                                          overlap="merge", 
-                                                         name = "aria_h",
+                                                         name = "aria_h_prev",
                                                          useRecordsBeforeObservation = FALSE)|>
   exitAtObservationEnd()
 
+cdm$aria_h_inc<- CohortConstructor::conceptCohort(cdm, 
+                                                    conceptSet = aria_h_codes,
+                                                    exit = "event_end_date",
+                                                    overlap="merge", 
+                                                    name = "aria_h_inc",
+                                                    useRecordsBeforeObservation = FALSE)|> 
+  CohortConstructor::collapseCohorts(gap = 30)
 
 ###CVD_dem cohorts
 #bind exposures and outcomes for characterisation
 log4r::info(logger, "Intersect dem cohortl") 
-cdm$cvd_dem_cohorts_criteria_incprev <- cdm$dementia_cohorts_incprev |>
-  requireCohortIntersect(cohortId = "dementia_cohorts_incprev",
-                         targetCohortTable="cvd_cohorts_incprev",
-                         targetCohortId = "cvd_overall",
-                         window=c(-Inf, Inf), 
-                         intersections=c(1,Inf),
-                         name="cvd_dem_cohorts_criteria_incprev")
-cdm$stroke_broad_dem_cohorts_criteria_incprev <- cdm$dementia_cohorts_incprev |>
-  requireCohortIntersect (cohortId = "dementia_cohorts_incprev",
-                         targetCohortTable="stroketia_conditions_broad",
+cdm$cvd_dem_cohorts <- cdm$dementia_cohorts_overall |>
+  requireCohortIntersect(cohortId = "dementia_any_cohort",
+                         targetCohortTable="cvd_cohorts_prev",
                          targetCohortId = NULL,
                          window=c(-Inf, Inf), 
                          intersections=c(1,Inf),
-                         name="stroke_broad_dem_cohorts_criteria_incprev")
+                         name="cvd_dem_cohorts")
+cdm$stroke_broad_dem_cohorts <- cdm$dementia_cohorts_overall |>
+  requireCohortIntersect (cohortId = "dementia_any_cohort",
+                         targetCohortTable="stroke_broad_prev",
+                         targetCohortId = NULL,
+                         window=c(-Inf, Inf), 
+                         intersections=c(1,Inf),
+                         name="stroke_broad_dem_cohorts")
 
-cdm$stroke_narrow_dem_cohorts_criteria_incprev <- cdm$dementia_cohorts_incprev |>
-  requireCohortIntersect (cohortId = "dementia_cohorts_incprev",
-                         targetCohortTable="stroketia_conditions_narrow",
+cdm$stroke_narrow_dem_cohorts <- cdm$dementia_cohorts_overall |>
+  requireCohortIntersect (cohortId = "dementia_any_cohort",
+                         targetCohortTable="stroke_narrow_prev",
                          targetCohortId = NULL,
                          window=c(-Inf, Inf), 
                          intersections=c(1,Inf),
-                         name="stroke_narrow_dem_cohorts_criteria_incprev")
+                         name="stroke_narrow_dem_cohorts")
 
 log4r::info(logger, "Require demographics to dem_cvd cohorts") 
-cdm$cvd_dem_cohorts<- cdm$cvd_dem_cohorts_criteria_incprev |> 
+cdm$cvd_dem_cohorts_criteria<- cdm$cvd_dem_cohorts|> 
   requireDemographics(indexDate = "cohort_start_date",
                       ageRange = list(c(18,150)),
                       sex=c("Both"),
                       minPriorObservation=180,
-                      name = "cvd_dem_cohorts")
+                      name = "cvd_dem_cohorts_criteria")|>
+  CohortConstructor::requireInDateRange(
+    dateRange = as.Date(c("2005-01-01", "2024-12-31")),
+    indexDate = "cohort_start_date"
+  )
 
-cdm$stroke_broad_dem_cohorts<- cdm$stroke_broad_dem_cohorts_criteria_incprev |> 
+cdm$stroke_broad_dem_cohorts_criteria<- cdm$stroke_broad_dem_cohorts |> 
   requireDemographics(indexDate = "cohort_start_date",
                       ageRange = list(c(18,150)),
                       sex=c("Both"),
                       minPriorObservation=180,
-                      name = "stroke_broad_dem_cohorts")
+                      name = "stroke_broad_dem_cohorts_criteria")|>
+  CohortConstructor::requireInDateRange(
+    dateRange = as.Date(c("2005-01-01", "2024-12-31")),
+    indexDate = "cohort_start_date"
+  )
 
-cdm$stroke_narrow_dem_cohorts<- cdm$stroke_narrow_dem_cohorts_criteria_incprev |> 
+cdm$stroke_narrow_dem_cohorts_criteria<- cdm$stroke_narrow_dem_cohorts |> 
   requireDemographics(indexDate = "cohort_start_date",
                       ageRange = list(c(18,150)),
                       sex=c("Both"),
                       minPriorObservation=180,
-                      name = "stroke_narrow_dem_cohorts")
+                      name = "stroke_narrow_dem_cohorts_criteria")|>
+  CohortConstructor::requireInDateRange(
+    dateRange = as.Date(c("2005-01-01", "2024-12-31")),
+    indexDate = "cohort_start_date"
+  )
 
 log4r::info(logger, "Require demographics to dementia cohorts") 
-cdm$dementia_cohorts <- cdm$dementia_cohorts_incprev |>
+cdm$dementia_cohorts_criteria <- cdm$dementia_cohorts_overall |>
   requireDemographics(indexDate = "cohort_start_date",
                       ageRange = list(c(18,150)),
                       sex=c("Both"),
                       minPriorObservation=180,
-                      name = "dementia_cohorts")
+                      name = "dementia_cohorts_criteria")|>
+  CohortConstructor::requireInDateRange(
+    dateRange = as.Date(c("2005-01-01", "2024-12-31")),
+    indexDate = "cohort_start_date"
+  )
 
 log4r::info(logger, "Require demographics to cvd cohorts") 
-cdm$cvd_cohorts <- cdm$cvd_cohorts_incprev|>
+cdm$cvd_cohorts_criteria <- cdm$cvd_cohorts_prev|>
   requireDemographics(indexDate = "cohort_start_date",
                       ageRange = list(c(18,150)),
                       sex=c("Both"),
                       minPriorObservation=180,
-                      name = "cvd_cohorts")
+                      name = "cvd_cohorts_criteria")|>
+  CohortConstructor::requireInDateRange(
+    dateRange = as.Date(c("2005-01-01", "2024-12-31")),
+    indexDate = "cohort_start_date"
+  )
 
 
 #settings(cdm$cvd_dem_cohorts)
@@ -264,7 +294,7 @@ cdm$covariates <- CohortConstructor::conceptCohort(cdm,
 ##death cohorts
 log4r::info(logger, "Instantiate death cohort") 
 cdm$death_dementia<-deathCohort(cdm,
-                            subsetCohort = "dementia_cohorts_incprev",
+                            subsetCohort = "dementia_cohorts_overall",
                             name="death_dementia") 
                         
  
